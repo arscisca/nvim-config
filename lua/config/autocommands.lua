@@ -40,17 +40,21 @@ vim.api.nvim_create_autocmd('BufEnter', {
   end,
 })
 
--- Set up treesitter folding.
-vim.api.nvim_create_autocmd('FileType', {
-  pattern = vim.treesitter.language.get_filetypes(),
-  callback = function()
-    vim.wo.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
-    vim.wo.foldmethod = 'expr'
+local ts_filetypes = vim.treesitter.language.get_filetypes()
+-- There may be no parser filetypes yet (for example, on a fresh install).
+-- nvim_create_autocmd rejects an empty pattern list.
+if #ts_filetypes > 0 then
+  vim.api.nvim_create_autocmd('FileType', {
+    pattern = ts_filetypes,
+    callback = function()
+      vim.wo.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
+      vim.wo.foldmethod = 'expr'
 
-    -- Start all unfolded
-    vim.wo.foldlevel = 99
-  end,
-})
+      -- Start all unfolded
+      vim.wo.foldlevel = 99
+    end,
+  })
+end
 
 -- On large files, disable line numbers when first opening them.
 vim.api.nvim_create_autocmd('BufRead', {
